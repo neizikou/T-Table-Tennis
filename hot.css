@@ -1,0 +1,184 @@
+/* 热点页面样式 - 统一暗色主题 */
+@import url('dark-theme.css');
+
+.hot-container {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  padding-bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 添加背景装饰效果 */
+.hot-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.03) 0%, transparent 70%),
+              radial-gradient(circle at 70% 70%, rgba(236, 72, 153, 0.03) 0%, transparent 70%);
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: var(--spacing-2xl) var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
+  gap: var(--spacing-xl) 0;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.grid-item {
+  width: 46%;
+  background: var(--bg-card);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-2xl) 0 var(--spacing-lg) 0;
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  border: 2px solid transparent;
+  animation: fadeIn 0.5s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.grid-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.grid-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.grid-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.grid-item:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+.grid-item:hover {
+  background: var(--bg-tertiary);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: var(--primary-color);
+}
+
+.grid-item:active {
+  background: var(--bg-tertiary);
+  box-shadow: 0 2px 8px 0 rgba(99, 102, 241, 0.3);
+  border: 2px solid var(--primary-color);
+  transform: scale(0.98);
+}
+
+/* 添加波纹效果 */
+.grid-item::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s ease, height 0.6s ease;
+}
+
+.grid-item:hover::after {
+  width: 200px;
+  height: 200px;
+}
+
+.icon-box {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-md);
+  transition: transform var(--transition-normal);
+  position: relative;
+  z-index: 1;
+}
+
+.grid-item:hover .icon-box {
+  transform: scale(1.2) rotate(10deg);
+}
+
+.title {
+  font-size: 1.3rem;
+  color: var(--primary-color);
+  font-weight: bold;
+  margin-bottom: var(--spacing-sm);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(99, 102, 241, 0.2);
+}
+
+.desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 0 var(--spacing-lg);
+  position: relative;
+  z-index: 1;
+}
+
+/* 添加发光效果 */
+.glow-on-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.glow-on-hover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(99, 102, 241, 0.1), transparent);
+  transition: all 0.6s ease;
+  z-index: 0;
+}
+
+.glow-on-hover:hover::before {
+  left: 100%;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .grid {
+    padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md) var(--spacing-md);
+    gap: var(--spacing-lg) 0;
+  }
+  
+  .grid-item {
+    width: 48%;
+    padding: var(--spacing-xl) 0 var(--spacing-md) 0;
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .icon-box {
+    font-size: 2.5rem;
+  }
+  
+  .title {
+    font-size: 1.1rem;
+  }
+  
+  .desc {
+    font-size: 0.9rem;
+    padding: 0 var(--spacing-md);
+  }
+}

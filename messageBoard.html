@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>留言板 - T Table Tennis</title>
+  <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="messageBoard.css">
+    <link rel="stylesheet" href="dynamic-bg.css">
+    <script src="dynamic-bg.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- 返回按钮 -->
+    <div class="back-button" onclick="goBack()">
+      <span>←</span>
+    </div>
+    
+    <!-- 留言列表 -->
+    <div class="message-list" id="message-list">
+      <!-- 留言数据将通过JS动态生成 -->
+    </div>
+
+    <!-- 发布留言区域 -->
+    <div class="publish-section">
+      <div class="input-group">
+        <textarea 
+          class="message-input" 
+          id="new-message"
+          placeholder="请输入留言内容"
+          maxlength="300"
+          rows="4"
+        ></textarea>
+        <div class="char-count" id="char-count">还可输入300字</div>
+      </div>
+      <button class="publish-btn" onclick="publishMessage()">发布</button>
+    </div>
+
+    <!-- 回复弹窗 -->
+    <div id="reply-popup-mask" class="reply-popup-mask" style="display: none;">
+      <div class="reply-popup">
+        <textarea class="reply-input" id="reply-content" maxlength="300" placeholder="请输入回复内容" rows="4"></textarea>
+        <div class="char-count" id="reply-char-count">还可输入300字</div>
+        <div class="reply-popup-btn-row">
+          <button class="publish-btn" onclick="submitReply()">回复</button>
+          <button class="cancel-btn" onclick="closeReply()">取消</button>
+        </div>
+      </div>
+    </div>
+
+  <script>
+    // 模拟数据
+    const mockMessages = [
+      {
+        _id: '1',
+        name: '张三',
+        content: '今天的比赛太精彩了！大家都发挥得很好，希望下次能继续保持！',
+        create_time: new Date().getTime() - 3600000,
+        replyTo: null
+      },
+      {
+        _id: '2',
+        name: '李四',
+        content: '恭喜王五获得了这次比赛的冠军！实至名归！',
+        create_time: new Date().getTime() - 7200000,
+        replyTo: null
+      },
+      {
+        _id: '3',
+        name: '王五',
+        content: '谢谢大家的支持！我会继续努力的！',
+        create_time: new Date().getTime() - 5400000,
+        replyTo: '2'
+      },
+      {
+        _id: '4',
+        name: '赵六',
+        content: '下一届比赛什么时候开始报名？我也想参加！',
+        create_time: new Date().getTime() - 10800000,
+        replyTo: null
+      }
+    ];
+
+    // 存储所有留言数据
+    let messages = [];
+    // 展开的消息ID映射
+    let expandedMap = {};
+    // 当前回复的消息
+    let replyToMsg = null;
+    // 最大消息长度
+    const maxMessageLen = 300;
+
+    // 页面加载时初始化
+    window.onload = function() {
+      loadMessages();
+      
+      // 监听输入框变化
+      document.getElementById('new-message').addEventListener('input', onInputMessage);
+      document.getElementById('reply-content').addEventListener('input', onInputReply);
+    };
+
+    // 加载留言数据
+    function loadMessages() {
+      // 使用模拟数据
+      messages = [...mockMessages];
+      
+      // 更新留言列表
+      updateMessageList();
+    }
+
+    // 更新留言列表
+    function updateMessageList() {
+      const messageList = document.getElementById('message-list');
+      messageList.innerHTML = '';
+      
+      // 只显示主留言（replyTo为null）
+      const mainMessages = messages.filter(m => m.replyTo === null || m.replyTo === undefined);
+      
+      // 添加留言项
+      mainMessages.forEach(message => {
+        const messageItem = document.createElement('div');
+        messageItem.className = 'message-item';
+        
+        // 格式化时间
+        const formattedTime = formatTime(message.create_time);
+        
+        // 是否需要展开/收起
+        const needsExpand = message.content.length > 100;
+        const isExpanded = expandedMap[message._id];
+        const displayContent = isExpanded || !needsExpand ? message.content : message.content.slice(0, 100) + '...';
+        const expandText = isExpanded ? '收起' : '展开';
+        
+        messageItem.innerHTML = `
+          <div class="message-header">
+            <span class="message-name">${message.name}</span>
+            <span class="message-time">${formattedTime}</span>
+          </div>
+          <div class="message-content">
+            <span>${displayContent}</span>
+            ${needsExpand ? `<span class="expand-btn" onclick="toggleExpand('${message._id}')">${expandText}</span>` : ''}
+          </div>
+          <div class="reply-row">
+            <span class="reply-btn" onclick="openReply('${message._id}')">回复</span>
+          </div>
+        `;
+        
+        // 添加回复
+        const replies = getReplies(message._id);
+        replies.forEach(reply => {
+          const replyItem = document.createElement('div');
+          replyItem.className = 'reply-item';
+          
+          const replyFormattedTime = formatTime(reply.create_time);
+          const replyNeedsExpand = reply.content.length > 100;
+          const replyIsExpanded = expandedMap[reply._id];
+          const replyDisplayContent = replyIsExpanded || !replyNeedsExpand ? reply.content : reply.content.slice(0, 100) + '...';
+          const replyExpandText = replyIsExpanded ? '收起' : '展开';
+          
+          replyItem.innerHTML = `
+            <div class="reply-header">
+              <span class="reply-name">${reply.name}</span>
+              <span class="reply-time">${replyFormattedTime}</span>
+            </div>
+            <div class="reply-content">
+              <span>${replyDisplayContent}</span>
+              ${replyNeedsExpand ? `<span class="expand-btn" onclick="toggleExpand('${reply._id}')">${replyExpandText}</span>` : ''}
+            </div>
+          `;
+          
+          messageItem.appendChild(replyItem);
+        });
+        
+        messageList.appendChild(messageItem);
+      });
+    }
+
+    // 切换展开/收起状态
+    function toggleExpand(id) {
+      expandedMap[id] = !expandedMap[id];
+      updateMessageList();
+    }
+
+    // 获取回复列表
+    function getReplies(parentId) {
+      return messages.filter(m => m.replyTo === parentId);
+    }
+
+    // 打开回复弹窗
+    function openReply(msgId) {
+      const msg = messages.find(m => m._id === msgId);
+      if (msg) {
+        replyToMsg = msg;
+        document.getElementById('reply-content').value = '';
+        document.getElementById('reply-popup-mask').style.display = 'flex';
+      }
+    }
+
+    // 关闭回复弹窗
+    function closeReply() {
+      replyToMsg = null;
+      document.getElementById('reply-content').value = '';
+      document.getElementById('reply-popup-mask').style.display = 'none';
+    }
+
+    // 提交回复
+    function submitReply() {
+      const replyContent = document.getElementById('reply-content').value.trim();
+      if (!replyContent) {
+        alert('请输入回复内容');
+        return;
+      }
+      
+      // 模拟输入留言码
+      const code = prompt('请输入留言码(联系管理员SJC获取)');
+      if (!code) {
+        alert('留言码不能为空');
+        return;
+      }
+      
+      // 模拟提交回复
+      setTimeout(() => {
+        // 创建新回复
+        const newReply = {
+          _id: Date.now().toString(),
+          name: '当前用户', // 这里可以根据实际登录情况修改
+          content: replyContent,
+          create_time: new Date().getTime(),
+          replyTo: replyToMsg._id
+        };
+        
+        // 添加到留言列表
+        messages.push(newReply);
+        
+        // 关闭弹窗并更新列表
+        closeReply();
+        updateMessageList();
+        
+        // 显示成功提示
+        alert('回复成功');
+      }, 500);
+    }
+
+    // 发布新留言
+    function publishMessage() {
+      const newMessage = document.getElementById('new-message').value.trim();
+      if (!newMessage) {
+        alert('请输入留言内容');
+        return;
+      }
+      
+      // 模拟输入留言码
+      const code = prompt('请输入留言码(联系管理员SJC获取)');
+      if (!code) {
+        alert('留言码不能为空');
+        return;
+      }
+      
+      // 模拟发布留言
+      setTimeout(() => {
+        // 创建新留言
+        const newMsg = {
+          _id: Date.now().toString(),
+          name: '当前用户', // 这里可以根据实际登录情况修改
+          content: newMessage,
+          create_time: new Date().getTime(),
+          replyTo: null
+        };
+        
+        // 添加到留言列表
+        messages.unshift(newMsg);
+        
+        // 清空输入框并更新列表
+        document.getElementById('new-message').value = '';
+        document.getElementById('char-count').textContent = `还可输入${maxMessageLen}字`;
+        updateMessageList();
+        
+        // 显示成功提示
+        alert('发布成功');
+      }, 500);
+    }
+
+    // 格式化时间
+    function formatTime(timestamp) {
+      const date = new Date(timestamp);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // 监听消息输入
+    function onInputMessage(e) {
+      const val = e.target.value;
+      const leftCount = maxMessageLen - val.length;
+      document.getElementById('char-count').textContent = `还可输入${leftCount}字`;
+    }
+
+    // 监听回复输入
+    function onInputReply(e) {
+      const val = e.target.value;
+      const leftCount = maxMessageLen - val.length;
+      document.getElementById('reply-char-count').textContent = `还可输入${leftCount}字`;
+    }
+
+    // 返回首页
+    function goBack() {
+      window.location.href = 'nav.html';
+    }
+  </script>
+</body>
+</html>

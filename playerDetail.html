@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>球员详情 - T Table Tennis</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="playerdetail.css">
+    <link rel="stylesheet" href="dynamic-bg.css">
+    <script src="dynamic-bg.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- 返回按钮 -->
+    <div class="back-button" onclick="window.history.back()">
+      <span>←</span>
+    </div>
+    
+    <!-- 大照片区域 -->
+    <div class="photo-section">
+      <img class="player-photo" id="player-photo" src="/static/logo.png" alt="球员照片">
+      <div class="photo-overlay">
+        <span class="name" id="player-name">球员名称</span>
+        <span class="league" id="player-league">甲级联赛</span>
+      </div>
+    </div>
+
+    <!-- 点赞区域 -->
+    <div class="like-section">
+      <button class="like-button" id="like-button" onclick="handleLike()">
+        <span class="icon">🤍</span>
+        <span>点赞</span>
+      </button>
+      <button class="load-details-button" id="load-details-button" onclick="loadPlayerDetails()">
+        <span class="icon">📊</span>
+        <span>加载详细信息</span>
+      </button>
+    </div>
+
+    <!-- 爱心动画 -->
+    <div class="hearts" id="hearts" style="display: none;">
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+      <span class="heart-animation">❤️</span>
+    </div>
+
+    <!-- 器材信息 -->
+    <div class="equipment-section" id="equipment-section" style="display: none;">
+      <span class="section-title">器材信息</span>
+      <div class="equipment-list">
+        <div class="equipment-item">
+          <span class="equipment-name">底板</span>
+          <span class="equipment-detail" id="equipment-blade">加载中...</span>
+        </div>
+        <div class="equipment-item">
+          <span class="equipment-name">正手胶皮</span>
+          <span class="equipment-detail" id="equipment-forehand">加载中...</span>
+        </div>
+        <div class="equipment-item">
+          <span class="equipment-name">反手胶皮</span>
+          <span class="equipment-detail" id="equipment-backhand">加载中...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 赛事数据 -->
+    <div class="stats-section" id="stats-section" style="display: none;">
+      <span class="section-title">赛事数据</span>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-score">0</span>
+          <span class="stat-label">当前积分</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-matches">0</span>
+          <span class="stat-label">参赛场次</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-wins">0</span>
+          <span class="stat-label">胜场</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-losses">0</span>
+          <span class="stat-label">负场</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 页面状态
+    let isLiked = false;
+    let showHearts = false;
+    let showDetails = false;
+    
+    // 页面加载时初始化
+    window.onload = function() {
+      // 从URL参数中获取球员数据
+      const urlParams = new URLSearchParams(window.location.search);
+      const playerParam = urlParams.get('player');
+      
+      if (playerParam) {
+        try {
+          // 解析URL中的球员数据
+          const playerData = JSON.parse(decodeURIComponent(playerParam));
+          
+          // 更新页面显示的球员信息
+          if (playerData.name) {
+            document.getElementById('player-name').textContent = playerData.name;
+          }
+          
+          if (playerData.league) {
+            document.getElementById('player-league').textContent = playerData.league === 'a' ? '甲级联赛' : '乙级联赛';
+          }
+          
+          if (playerData.avatar) {
+            document.getElementById('player-photo').src = playerData.avatar;
+          }
+          
+          if (playerData.score) {
+            document.getElementById('stat-score').textContent = playerData.score;
+          }
+        } catch (e) {
+          console.error('解析球员数据失败:', e);
+          // 设置默认值
+          document.getElementById('player-name').textContent = '未知球员';
+          document.getElementById('player-league').textContent = '未知联赛';
+        }
+      } else {
+        // 如果没有参数，设置默认值
+        document.getElementById('player-name').textContent = '未知球员';
+        document.getElementById('player-league').textContent = '未知联赛';
+      }
+    };
+    
+    // 加载球员详细信息
+    function loadPlayerDetails() {
+      const loadButton = document.getElementById('load-details-button');
+      const originalText = loadButton.innerHTML;
+      
+      // 显示加载状态
+      loadButton.disabled = true;
+      loadButton.innerHTML = '<span class="loading"></span><span>加载中...</span>';
+      
+      // 模拟网络请求延迟
+      setTimeout(() => {
+        // 显示详细信息区域
+        document.getElementById('equipment-section').style.display = 'block';
+        document.getElementById('stats-section').style.display = 'block';
+        
+        // 设置模拟的器材信息
+        document.getElementById('equipment-blade').textContent = '蝴蝶王 Viscaria';
+        document.getElementById('equipment-forehand').textContent = '狂飙3 39度';
+        document.getElementById('equipment-backhand').textContent = '蝴蝶 Tenergy 05';
+        
+        // 设置模拟的赛事数据
+        document.getElementById('stat-matches').textContent = '25';
+        document.getElementById('stat-wins').textContent = '18';
+        document.getElementById('stat-losses').textContent = '7';
+        
+        // 恢复按钮状态
+        loadButton.innerHTML = originalText;
+        loadButton.disabled = false;
+        loadButton.textContent = '已加载详细信息';
+        loadButton.style.opacity = '0.7';
+        loadButton.style.cursor = 'not-allowed';
+        loadButton.onclick = null;
+        
+        // 更新加载状态
+        showDetails = true;
+      }, 1500);
+    }
+    
+    // 处理点赞功能
+    function handleLike() {
+      const likeButton = document.getElementById('like-button');
+      const hearts = document.getElementById('hearts');
+      
+      isLiked = !isLiked;
+      
+      // 更新点赞按钮显示
+      if (isLiked) {
+        likeButton.innerHTML = '<span class="icon">❤️</span><span>已点赞</span>';
+        likeButton.style.backgroundColor = '#ff4d4f';
+        
+        // 显示爱心动画
+        showHearts = true;
+        hearts.style.display = 'flex';
+        
+        // 2秒后隐藏爱心动画
+        setTimeout(() => {
+          showHearts = false;
+          hearts.style.display = 'none';
+        }, 2000);
+      } else {
+        likeButton.innerHTML = '<span class="icon">🤍</span><span>点赞</span>';
+        likeButton.style.backgroundColor = '#333';
+      }
+    }
+  </script>
+</body>
+</html>

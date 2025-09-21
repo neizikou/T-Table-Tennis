@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>排行榜 - T Table Tennis</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="dynamic-bg.css">
+    <script src="dynamic-bg.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- 返回按钮 -->
+    <div class="back-button" onclick="goBack()">
+      <span>←</span>
+    </div>
+    
+    <!-- 联赛筛选按钮组 -->
+    <div class="filter-button-group">
+      <button class="filter-button active" id="league-a" onclick="selectLeague('a')">
+        甲级联赛
+      </button>
+      <button class="filter-button" id="league-b" onclick="selectLeague('b')">
+        乙级联赛
+      </button>
+    </div>
+
+    <!-- 标题区域 -->
+    <div class="class-rank">
+      <span class="title">27届3班班级排名</span>
+      <span class="sub-title" id="current-filter">当前筛选：甲级联赛</span>
+    </div>
+
+    <!-- 加载按钮 -->
+    <button class="load-button" id="load-button" onclick="fetchPlayerData()">
+      点击加载排行榜
+    </button>
+
+    <!-- 排行榜列表 -->
+    <div class="rank-list-container" id="rank-list-container" style="display: none;">
+      <div class="rank-list" id="rank-list">
+        <!-- 排行榜数据将通过JS动态生成 -->
+      </div>
+    </div>
+
+  <script>
+    // 当前筛选的联赛类型
+    let currentLeague = 'a';
+    // 存储所有球员数据
+    let playerList = [];
+    // 模拟数据
+    const mockPlayers = [
+      { name: '张三', league: 'a', score: 1500, avatar: '/static/logo.png' },
+      { name: '李四', league: 'a', score: 1450, avatar: '/static/logo.png' },
+      { name: '王五', league: 'a', score: 1400, avatar: '/static/logo.png' },
+      { name: '赵六', league: 'a', score: 1350, avatar: '/static/logo.png' },
+      { name: '钱七', league: 'a', score: 1300, avatar: '/static/logo.png' },
+      { name: '孙八', league: 'b', score: 1250, avatar: '/static/logo.png' },
+      { name: '周九', league: 'b', score: 1200, avatar: '/static/logo.png' },
+      { name: '吴十', league: 'b', score: 1150, avatar: '/static/logo.png' }
+    ];
+
+    // 切换联赛筛选
+    function selectLeague(league) {
+      currentLeague = league;
+      document.getElementById('league-a').classList.toggle('active', league === 'a');
+      document.getElementById('league-b').classList.toggle('active', league === 'b');
+      document.getElementById('current-filter').textContent = `当前筛选：${league === 'a' ? '甲级联赛' : '乙级联赛'}`;
+      
+      // 如果已经加载了数据，更新排行榜
+      if (playerList.length > 0) {
+        updateRankList();
+      }
+    }
+
+    // 根据排名获取奖牌emoji
+    function getMedalEmoji(rank) {
+      if (rank === 1) return '🥇';
+      if (rank === 2) return '🥈';
+      if (rank === 3) return '🥉';
+      return '';
+    }
+
+    // 模拟从云端获取球员数据
+    function fetchPlayerData() {
+      // 显示加载状态
+      const loadButton = document.getElementById('load-button');
+      loadButton.textContent = '加载中...';
+      loadButton.disabled = true;
+      
+      // 模拟网络延迟
+      setTimeout(() => {
+        // 分别对甲级和乙级联赛的数据进行排序
+        const leagueA = [...mockPlayers]
+          .filter(player => player.league === 'a')
+          .sort((a, b) => b.score - a.score)
+          .map((player, index) => ({ ...player, rank: index + 1 }));
+          
+        const leagueB = [...mockPlayers]
+          .filter(player => player.league === 'b')
+          .sort((a, b) => b.score - a.score)
+          .map((player, index) => ({ ...player, rank: index + 1 }));
+          
+        // 合并排序后的数据
+        playerList = [...leagueA, ...leagueB];
+        
+        // 更新排行榜
+        updateRankList();
+        
+        // 隐藏加载按钮，显示排行榜
+        document.getElementById('load-button').style.display = 'none';
+        document.getElementById('rank-list-container').style.display = 'block';
+      }, 1000);
+    }
+
+    // 更新排行榜列表
+    function updateRankList() {
+      const rankList = document.getElementById('rank-list');
+      rankList.innerHTML = '';
+      
+      // 根据联赛筛选
+      const filteredPlayers = playerList.filter(player => player.league === currentLeague);
+      
+      // 添加排行榜项
+      filteredPlayers.forEach((player, index) => {
+        const rankItem = document.createElement('div');
+        rankItem.className = 'rank-item';
+        rankItem.dataset.player = JSON.stringify(player);
+        rankItem.onclick = function() {
+          goToDetail(JSON.parse(this.dataset.player));
+        };
+        
+        const medal = getMedalEmoji(player.rank);
+        
+        rankItem.innerHTML = `
+          <div class="player-avatar">
+            <div class="rainbow-ring"></div>
+            <img class="avatar" src="${player.avatar || '/static/logo.png'}" alt="${player.name}">
+            <span class="rank-number">${player.rank}</span>
+            ${medal ? `<span class="medal">${medal}</span>` : ''}
+          </div>
+          <div class="player-info">
+            <div class="player-details">
+              <div class="player-name">
+                <span>${player.name}</span>
+              </div>
+              <div class="player-stats">
+                <span class="score">积分：${player.score}</span>
+                <span class="league">联赛：${player.league === 'a' ? '甲级' : '乙级'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        rankList.appendChild(rankItem);
+      });
+    }
+
+    // 跳转到球员详情页
+    function goToDetail(player) {
+      window.location.href = `playerdetail.html?player=${encodeURIComponent(JSON.stringify(player))}`;
+    }
+
+    // 返回首页
+    function goBack() {
+      window.location.href = 'nav.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>登录</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="logo">
+        <span class="logo-icon">🏓</span>
+        <h1 class="logo-text">T Table Tennis</h1>
+      </div>
+      
+      <form class="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <input type="text" id="messageCode" class="form-input" placeholder="请输入留言码" required maxlength="6">
+        </div>
+        
+        <button type="submit" class="login-btn">进入平台</button>
+      </form>
+      
+      <div class="login-tip">
+        <p>请输入有效的留言码访问平台内容</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+     function handleLogin(event) {
+       event.preventDefault();
+       
+       // 获取输入的留言码
+       const messageCode = document.getElementById('messageCode').value;
+       
+       // 简单的验证
+       if (!messageCode) {
+         alert('请输入留言码');
+         return;
+       }
+       
+       // 模拟登录成功
+       alert('验证成功！欢迎进入T Table Tennis平台');
+       
+       // 跳转到导航页
+       window.location.href = 'nav.html';
+     }
+   </script>
+</body>
+</html>

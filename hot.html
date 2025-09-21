@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>热点 - T Table Tennis</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="hot.css">
+    <link rel="stylesheet" href="dynamic-bg.css">
+    <script src="dynamic-bg.js"></script>
+</head>
+<body>
+  <div class="hot-container">
+    <!-- 返回按钮 -->
+    <div class="back-button" onclick="goBack()">
+      <span>←</span>
+    </div>
+    
+    <div class="grid">
+      <div class="grid-item glow-on-hover" onclick="goPage('/pages/hot/log')">
+        <div class="icon-box">📝</div>
+        <div class="title">更新日志</div>
+        <div class="desc">查看小程序更新历史</div>
+      </div>
+      
+      <div class="grid-item glow-on-hover" onclick="goPage('/pages/hot/honor')">
+        <div class="icon-box">🏆</div>
+        <div class="title">荣誉墙</div>
+        <div class="desc">见证高光时刻</div>
+      </div>
+      
+      <div class="grid-item glow-on-hover" onclick="goPage('/pages/hot/game')">
+        <div class="icon-box">🎮</div>
+        <div class="title">小游戏</div>
+        <div class="desc">Have fun~</div>
+      </div>
+      
+      <div class="grid-item glow-on-hover" onclick="goPage('/pages/hot/more')">
+        <div class="icon-box">✨</div>
+        <div class="title">更多精彩</div>
+        <div class="desc">敬请期待</div>
+      </div>
+    </div>
+    
+  <script>
+    // 页面跳转函数
+    function goPage(page) {
+      // 由于我们只迁移UI，不涉及代码层面的功能实现
+      // 这里只显示一个提示信息，说明该功能将在实际应用中实现
+      alert('此功能将在实际应用中实现：' + page);
+    }
+
+    // 返回首页
+    function goBack() {
+      window.location.href = 'nav.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+/* 通用样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #121212;
+  color: #fafafa;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1e;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+
+/* 容器样式 */
+.container {
+  padding: 30rpx;
+  background-color: #121212;
+  color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* 按钮基础样式 */
+button {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 30rpx;
+  font-size: 32rpx;
+}
+
+button:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 标题样式 */
+h1, h2, h3 {
+  color: #fafafa;
+  font-weight: bold;
+}
+
+/* 深色卡片基础样式 */
+.card {
+  background-color: #222;
+  border-radius: 25rpx;
+  padding: 30rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.3);
+}
+
+/* 金色主题色 */
+.gold-text {
+  color: #ffd700;
+}
+
+/* 次级文本 */
+.secondary-text {
+  color: #999;
+}
+
+/* 自定义标签栏样式 */
+.custom-tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120rpx;
+  background-color: rgba(34, 34, 34, 0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  padding: 20rpx 40rpx;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 999;
+}
+
+.tab-bar-item {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.tab-bar-box {
+  padding: 16rpx 40rpx;
+  border-radius: 40rpx;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.tab-bar-box:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2rpx);
+}
+
+.tab-bar-box.active {
+  background-color: #ffd700;
+  border-color: #ffd700;
+}
+
+.tab-bar-box.active text {
+  color: #121212;
+  font-weight: bold;
+}
+
+.tab-bar-box text {
+  font-size: 32rpx;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes rainbow-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(100vh) scale(0);
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100rpx) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 通用过渡效果 */
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* 渐变背景 */
+.gradient-bg {
+  background: linear-gradient(135deg, #121212, #1e1e1e);
+}
+
+/* 高亮边框效果 */
+.highlight-border {
+  position: relative;
+}
+
+.highlight-border::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: inherit;
+  background: linear-gradient(45deg, #ffd700, #ff7f00, #ffd700);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.highlight-border:hover::after {
+  opacity: 1;
+}
+
+/* 加载动画 */
+.loading {
+  display: inline-block;
+  width: 40rpx;
+  height: 40rpx;
+  border: 3rpx solid #333;
+  border-top: 3rpx solid #ffd700;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .container {
+    padding: 20rpx;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1000rpx;
+    margin: 0 auto;
+  }
+}
